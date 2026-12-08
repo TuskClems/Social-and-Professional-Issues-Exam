@@ -12,7 +12,7 @@ Once GitHub Pages is enabled (Settings → Pages → Branch: `main` / `/ (root)`
 **https://tuskclems.github.io/Social-and-Professional-Issues-Exam/**
 
 ## Features
-- **100 Exam-Style Questions** (25 per chapter) with **Practice** & **Exam** modes, Shuffle, Save, and **Drill Missed Questions**
+- **130 Exam-Style Questions** covering **Multiple Choice**, **Modified True or False**, **Identification**, and **True/False** — with Practice & Exam modes, Shuffle, Save, and **Drill Missed Questions**
 - **36 Tap-to-Flip Flashcards** with mastery tracking
-- **🔑 Answers Tab** with all 100 questions, collapsible **"Show Answer & Explanation ▾"** dropdowns, keyword search, and **Show All / Hide All**
+- **🔑 Answers Tab** with all 130 questions, collapsible **"Show Answer & Explanation ▾"** dropdowns, keyword search, chapter & question-type filters, and **Show All / Hide All**
 - **📖 Quick Study Reviewer** summarizing all 4 chapters

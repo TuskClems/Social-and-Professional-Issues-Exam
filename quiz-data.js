@@ -5,7 +5,7 @@
 const SPI_DATA = {
   meta: {
     title: "Social & Professional Issues",
-    subtitle: "100 Questions • 36 Flashcards • 4 Chapters",
+    subtitle: "130 Questions (MCQ, Mod. T/F, ID) • 36 Flashcards",
     sources: [
       "Chapter 5 - part 2.pdf (36 slides)",
       "Chapter 6.pdf (27 slides)",
@@ -1373,6 +1373,327 @@ const SPI_DATA = {
       choices: ["True", "False"],
       answer: 0,
       explanation: "True! Slide 27 confirms RA 8792 gives electronic documents and signatures legal recognition equivalent to paper documents and handwritten signatures, subject to legal conditions."
+    },
+
+    // ==================== ADDITIONAL GRANULAR MCQs (Q101–Q105) ====================
+    {
+      id: 101,
+      topic: "ch7-cyber",
+      type: "mcq",
+      question: "What are the penalties under RA 4200 (Anti-Wiretapping Act of 1965) for unauthorized listening, interception, or recording of private conversations?",
+      choices: [
+        "Imprisonment of 6 months to 6 years; perpetual absolute disqualification for public officials; possible deportation for foreign nationals",
+        "Imprisonment of 1 to 30 days and a ₱5,000 fine only",
+        "Imprisonment of 12 to 20 years and a ₱2,000,000 fine",
+        "Fine of ₱40,000–₱1,200,000 with no imprisonment"
+      ],
+      answer: 0,
+      explanation: "Ch. 7, Slide 25: RA 4200 imposes 6 months to 6 years imprisonment, perpetual absolute disqualification from public office for public officials, and possible deportation for foreign nationals."
+    },
+    {
+      id: 102,
+      topic: "ch7-cyber",
+      type: "mcq",
+      question: "Which of the following lists ALL FIVE specific acts included under Data Interference (RA 10175)?",
+      choices: [
+        "Alteration, Damaging, Deletion, Deterioration, and Introducing Viruses",
+        "Copying, Selling, Uploading, Streaming, and Downloading",
+        "Phishing, Spamming, Stalking, Libel, and Vagrancy",
+        "Encryption, Decryption, Hashing, Signing, and Filtering"
+      ],
+      answer: 0,
+      explanation: "Ch. 7, Slide 27 lists the 5 acts of Data Interference: Alteration, Damaging, Deletion, Deterioration, and Introducing Viruses."
+    },
+    {
+      id: 103,
+      topic: "ch7-cyber",
+      type: "mcq",
+      question: "Under Section 15 of RA 9775 (Anti-Child Pornography Act of 2009), what is the prescribed penalty for PRODUCING or creating prohibited child sexual exploitation materials (before applying RA 10175's higher online penalty)?",
+      choices: [
+        "17 years, 4 months and 1 day to 20 years imprisonment and ₱1 million–₱2 million fine",
+        "14 years, 8 months and 1 day to 17 years and 4 months and ₱750,000–₱1 million fine",
+        "12 years and 1 day to 14 years and 8 months and ₱500,000–₱700,000 fine",
+        "6 months to 3 years imprisonment and ₱100,000 fine"
+      ],
+      answer: 0,
+      explanation: "Ch. 7, Slide 43: Producing = 17y4m1d–20y + ₱1M–₱2M; Distributing/selling = 14y8m1d–17y4m + ₱750k–₱1M; Possessing w/ intent to distribute = 12y1d–14y8m + ₱500k–₱700k; Syndicated = reclusion perpetua + ₱2M–₱5M."
+    },
+    {
+      id: 104,
+      topic: "ch9-liab",
+      type: "mcq",
+      question: "Which of the following is recommended in Chapter 9 as a way to REDUCE hardware and software liability?",
+      choices: [
+        "Conduct reasonable testing, establish quality standards, prioritize fixing defects over adding new features, and provide better support",
+        "Release products as quickly as possible before testing to beat competitors",
+        "Avoid written contracts and rely purely on verbal agreements",
+        "Disable firewalls and password protection to simplify user access"
+      ],
+      answer: 0,
+      explanation: "Ch. 9, Slide 11 lists 5 ways to reduce liability: conduct reasonable/adequate testing, establish quality standards, prioritize fixing defects over adding new features, provide better technical/customer support, and exercise reasonable care."
+    },
+    {
+      id: 105,
+      topic: "ch9-liab",
+      type: "mcq",
+      question: "In E-Commerce Security, what are the TWO major security concerns, and how does Transaction Privacy differ from Transaction Confidentiality?",
+      choices: [
+        "User Authorization & Data/Transaction Security; Privacy prevents unauthorized users from understanding/obtaining private info, while Confidentiality prevents unauthorized disclosure or access",
+        "Speed & Cost; Privacy and Confidentiality are unrelated to e-commerce",
+        "Hardware & Software; Privacy applies only to B2B and Confidentiality only to C2C",
+        "Legal Tender & Estoppel; Privacy prevents alteration while Confidentiality encrypts passwords"
+      ],
+      answer: 0,
+      explanation: "Ch. 9, Slides 19 & 21: Two major concerns are User Authorization and Data/Transaction Security. Privacy prevents unauthorized users from understanding/obtaining private info; Confidentiality prevents unauthorized disclosure/access; Integrity prevents alteration."
+    },
+
+    // ==================== MODIFIED TRUE OR FALSE (Q106–Q115) ====================
+    {
+      id: 106,
+      topic: "ch5-ip",
+      type: "mtf",
+      question: "Plagiarism can still occur even when <u>permission</u> to use the material has been granted by the original author.",
+      underlined: "permission",
+      isTrue: true,
+      acceptedAnswers: ["true"],
+      correctReplacement: "",
+      explanation: "TRUE! Ch. 5, Slide 24–25: Permission does not replace proper attribution—failing to credit the source is still plagiarism even if permission was granted."
+    },
+    {
+      id: 107,
+      topic: "ch5-ip",
+      type: "mtf",
+      question: "A student uses a short quotation from a research article, properly cites the author, and uses it within fair use. This scenario is an example of <u>copyright infringement</u>.",
+      underlined: "copyright infringement",
+      isTrue: false,
+      acceptedAnswers: ["neither", "neither copyright infringement nor plagiarism", "no violation", "neither violation", "fair use"],
+      correctReplacement: "neither copyright infringement nor plagiarism",
+      explanation: "FALSE — Replace with 'neither copyright infringement nor plagiarism'. Ch. 5, Slide 28 (Scenario 4): Proper citation prevents plagiarism and fair use provides a legal exception."
+    },
+    {
+      id: 108,
+      topic: "ch5-ip",
+      type: "mtf",
+      question: "In the Philippines, a Utility Model registered with IPOPHL is protected for <u>20 years</u> from the filing date with no renewal.",
+      underlined: "20 years",
+      isTrue: false,
+      acceptedAnswers: ["7 years", "seven years", "7"],
+      correctReplacement: "7 years",
+      explanation: "FALSE — Replace with '7 years'. Ch. 5, Slide 33: A Utility Model is protected for 7 years from the filing date, with no renewal."
+    },
+    {
+      id: 109,
+      topic: "ch5-ip",
+      type: "mtf",
+      question: "Under the Research Publication Code of Ethics, researchers should avoid presenting the same research at multiple major conferences without properly <u>disclosing</u> previous presentations.",
+      underlined: "disclosing",
+      isTrue: true,
+      acceptedAnswers: ["true"],
+      correctReplacement: "",
+      explanation: "TRUE! Ch. 5, Slide 35 (Guideline #6): Researchers must avoid presenting the same research at multiple major conferences without properly disclosing previous presentations."
+    },
+    {
+      id: 110,
+      topic: "ch6-libel",
+      type: "mtf",
+      question: "Ordinary libel cases are generally filed in the proper Regional Trial Court (RTC) based on the <u>place of first publication or the offended party's residence</u>.",
+      underlined: "place of first publication or the offended party's residence",
+      isTrue: true,
+      acceptedAnswers: ["true"],
+      correctReplacement: "",
+      explanation: "TRUE! Ch. 6, Slide 25: Ordinary libel is filed in the RTC of the place of first publication or offended party's residence (while cyber libel is filed in the RTC of the offended party's residence)."
+    },
+    {
+      id: 111,
+      topic: "ch6-libel",
+      type: "mtf",
+      question: "Under RA 10951, the fine for libel was increased from ₱200–₱6,000 to <u>₱100,000–₱500,000</u>.",
+      underlined: "₱100,000–₱500,000",
+      isTrue: false,
+      acceptedAnswers: ["40000 to 1200000", "40000 - 1200000", "p40000 - p1200000", "40,000 - 1,200,000", "₱40,000 - ₱1,200,000", "₱40,000–₱1,200,000", "40000-1200000"],
+      correctReplacement: "₱40,000 – ₱1,200,000",
+      explanation: "FALSE — Replace with '₱40,000 – ₱1,200,000'. (₱100,000–₱500,000 is the fine range under RA 9995 Anti-Photo/Video Voyeurism Act.)"
+    },
+    {
+      id: 112,
+      topic: "ch7-cyber",
+      type: "mtf",
+      question: "In the Revised Penal Code penalty scale, <u>Arresto Mayor</u> carries a duration of 1 day to 30 days.",
+      underlined: "Arresto Mayor",
+      isTrue: false,
+      acceptedAnswers: ["arresto menor"],
+      correctReplacement: "Arresto Menor",
+      explanation: "FALSE — Replace with 'Arresto Menor'. Ch. 7, Slide 47: Arresto Menor = 1 day to 30 days; Arresto Mayor = 1 month and 1 day to 6 months."
+    },
+    {
+      id: 113,
+      topic: "ch7-cyber",
+      type: "mtf",
+      question: "Under the Revised Penal Code, <u>Prision Correccional</u> carries a duration of 6 months and 1 day to 6 years.",
+      underlined: "Prision Correccional",
+      isTrue: true,
+      acceptedAnswers: ["true"],
+      correctReplacement: "",
+      explanation: "TRUE! Ch. 7, Slide 47: Prision Correccional (as well as Suspension and Destierro) has a duration of 6 months and 1 day to 6 years."
+    },
+    {
+      id: 114,
+      topic: "ch9-liab",
+      type: "mtf",
+      question: "In <u>Symmetric Encryption</u>, the sender encrypts a message using the receiver's public key and the receiver decrypts it using their private key.",
+      underlined: "Symmetric Encryption",
+      isTrue: false,
+      acceptedAnswers: ["asymmetric encryption", "public-key encryption", "public key encryption", "asymmetric"],
+      correctReplacement: "Asymmetric Encryption (Public-Key Encryption)",
+      explanation: "FALSE — Replace with 'Asymmetric Encryption' (or 'Public-Key Encryption'). Symmetric encryption uses one shared secret key for both encryption and decryption."
+    },
+    {
+      id: 115,
+      topic: "ch9-liab",
+      type: "mtf",
+      question: "Under Article 1719 of the Civil Code, a developer may still be held liable even after the client accepts the finished system if there are <u>hidden defects</u>.",
+      underlined: "hidden defects",
+      isTrue: true,
+      acceptedAnswers: ["true"],
+      correctReplacement: "",
+      explanation: "TRUE! Ch. 9, Slide 16: Acceptance generally removes developer liability EXCEPT for (1) Hidden Defects and (2) express Reservation of Rights."
+    },
+
+    // ==================== IDENTIFICATION (Q116–Q130) ====================
+    {
+      id: 116,
+      topic: "ch5-ip",
+      type: "id",
+      question: "Identify the Republic Act number (or full title) of the Intellectual Property Code of the Philippines.",
+      acceptedAnswers: ["ra 8293", "republic act 8293", "republic act no 8293", "8293", "intellectual property code of the philippines"],
+      correctDisplay: "RA 8293 (Intellectual Property Code of the Philippines)",
+      explanation: "Ch. 5, Slide 2 & 19: Republic Act No. 8293 is the Intellectual Property Code of the Philippines."
+    },
+    {
+      id: 117,
+      topic: "ch5-ip",
+      type: "id",
+      question: "Identify the process of converting a compiled computer program into human-readable code to understand how it works (may be fair use for interoperability).",
+      acceptedAnswers: ["decompilation"],
+      correctDisplay: "Decompilation",
+      explanation: "Ch. 5, Slide 10: Decompilation converts compiled code into human-readable code and may qualify as fair use for interoperability."
+    },
+    {
+      id: 118,
+      topic: "ch5-ip",
+      type: "id",
+      question: "Identify the Supreme Court Justice who defined plagiarism as 'passing off as your own somebody else's ideas or words.'",
+      acceptedAnswers: ["isagani cruz", "justice isagani cruz", "supreme court justice isagani cruz"],
+      correctDisplay: "Justice Isagani Cruz",
+      explanation: "Ch. 5, Slide 22 quotes Supreme Court Justice Isagani Cruz."
+    },
+    {
+      id: 119,
+      topic: "ch5-ip",
+      type: "id",
+      question: "Identify the unethical research practice of unnecessarily dividing one research study into several publications just to increase publication count.",
+      acceptedAnswers: ["piecemeal publication", "piecemeal"],
+      correctDisplay: "Piecemeal Publication",
+      explanation: "Ch. 5, Slide 35 (Guideline #3): Piecemeal publication is unnecessarily splitting one study into multiple papers to inflate publication numbers."
+    },
+    {
+      id: 120,
+      topic: "ch6-libel",
+      type: "id",
+      question: "Identify the Latin legal maxim cited in Chapter 6 that means 'ignorance of the law excuses no one.'",
+      acceptedAnswers: ["ignorantia legis neminem excusat"],
+      correctDisplay: "Ignorantia legis neminem excusat",
+      explanation: "Ch. 6, Slide 2: 'Ignorantia legis neminem excusat' — ignorance of the law excuses no one."
+    },
+    {
+      id: 121,
+      topic: "ch6-libel",
+      type: "id",
+      question: "Identify the form of defamation made through spoken or oral statements (also legally known as Oral Defamation).",
+      acceptedAnswers: ["slander", "oral defamation"],
+      correctDisplay: "Slander (Oral Defamation)",
+      explanation: "Ch. 6, Slide 13: Slander is defamation committed through spoken or oral statements."
+    },
+    {
+      id: 122,
+      topic: "ch6-libel",
+      type: "id",
+      question: "Identify the term for the effect where people become afraid to express their opinions online because they fear legal punishment (such as for merely liking or sharing posts).",
+      acceptedAnswers: ["chilling effect"],
+      correctDisplay: "Chilling Effect",
+      explanation: "Ch. 6, Slide 26: Automatically punishing reactions (liking/sharing/commenting) causes a 'Chilling Effect' on freedom of expression."
+    },
+    {
+      id: 123,
+      topic: "ch7-cyber",
+      type: "id",
+      question: "Identify the Philippine law (RA number or title) enacted in 2009 that criminalizes unauthorized recording, sharing, or uploading of intimate photos or videos without consent.",
+      acceptedAnswers: ["ra 9995", "republic act 9995", "9995", "anti-photo or video voyeurism act of 2009", "anti photo or video voyeurism act of 2009", "anti-photo and video voyeurism act of 2009", "anti photo or video voyeurism act"],
+      correctDisplay: "RA 9995 (Anti-Photo or Video Voyeurism Act of 2009)",
+      explanation: "Ch. 7, Slide 16: RA 9995 is the Anti-Photo or Video Voyeurism Act of 2009."
+    },
+    {
+      id: 124,
+      topic: "ch7-cyber",
+      type: "id",
+      question: "Identify the RA 10175 offense of repeatedly using online platforms to monitor, threaten, harass, or intimidate another person.",
+      acceptedAnswers: ["cyberstalking", "cyber stalking"],
+      correctDisplay: "Cyberstalking",
+      explanation: "Ch. 7, Slide 7 defines Cyberstalking as repeatedly using online platforms to monitor, threaten, harass, or intimidate another person."
+    },
+    {
+      id: 125,
+      topic: "ch7-cyber",
+      type: "id",
+      question: "Identify the RA 10175 offense of dishonestly registering or acquiring a domain name in bad faith similar to another person's name or trademark.",
+      acceptedAnswers: ["cyber-squatting", "cybersquatting", "cyber squatting"],
+      correctDisplay: "Cyber-squatting",
+      explanation: "Ch. 7, Slides 30–32 define Cyber-squatting as bad-faith registration/acquisition of a domain name similar to a protected name or trademark."
+    },
+    {
+      id: 126,
+      topic: "ch7-cyber",
+      type: "id",
+      question: "Identify the constitutional protection that prevents a person from being tried again for the same offense after a valid acquittal or conviction.",
+      acceptedAnswers: ["double jeopardy"],
+      correctDisplay: "Double Jeopardy",
+      explanation: "Ch. 7, Slide 46: Double jeopardy protects a person against being placed in jeopardy of punishment again for the same offense."
+    },
+    {
+      id: 127,
+      topic: "ch7-cyber",
+      type: "id",
+      question: "Identify the severe, long-term imprisonment penalty in the Revised Penal Code where a convict may be considered for pardon after 30 years (not automatically).",
+      acceptedAnswers: ["reclusion perpetua"],
+      correctDisplay: "Reclusion Perpetua",
+      explanation: "Ch. 7, Slide 47: Reclusion Perpetua is severe, long-term imprisonment eligible for consideration for pardon after 30 years."
+    },
+    {
+      id: 128,
+      topic: "ch9-liab",
+      type: "id",
+      question: "Identify the Philippine law (RA number or title) known as the Access Devices Regulation Act of 1998.",
+      acceptedAnswers: ["ra 8484", "republic act 8484", "8484", "access devices regulation act of 1998", "access devices regulation act"],
+      correctDisplay: "RA 8484 (Access Devices Regulation Act of 1998)",
+      explanation: "Ch. 9, Slide 2: RA 8484 is the Access Devices Regulation Act of 1998."
+    },
+    {
+      id: 129,
+      topic: "ch9-liab",
+      type: "id",
+      question: "Identify the legal doctrine preventing an establishment from unjustifiably refusing a valid credit card after it advertises or displays a 'VISA Accepted Here' sign.",
+      acceptedAnswers: ["estoppel"],
+      correctDisplay: "Estoppel",
+      explanation: "Ch. 9, Slide 6: Displaying a sign stating it accepts such credit cards binds the establishment under Estoppel (while an issuer agreement binds it under Stipulation Pour Autrui)."
+    },
+    {
+      id: 130,
+      topic: "ch9-liab",
+      type: "id",
+      question: "Identify the type of electronic communication (such as certain text messages or phone calls) whose evidence is not recorded or retained, and is proven through testimony of a participant or someone with personal knowledge.",
+      acceptedAnswers: ["ephemeral electronic communication", "ephemeral electronic communications", "ephemeral communication"],
+      correctDisplay: "Ephemeral Electronic Communication",
+      explanation: "Ch. 9, Slide 28: Ephemeral Electronic Communication refers to unrecorded/unretained electronic communications proven by testimony of a participant or person with personal knowledge."
     }
   ],
 

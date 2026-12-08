@@ -7,6 +7,7 @@
     view: "quiz",
     mode: "practice", // 'practice' | 'exam'
     topic: "all",     // 'all' | 'missed' | 'flagged' | topicId
+    qType: "all",     // 'all' | 'mcq' | 'tf' | 'mtf' | 'id'
     shuffle: true,
     deck: [],
     index: 0,
@@ -21,6 +22,7 @@
     fcKnown: [],
     // Answer Key
     akTopic: "all",
+    akType: "all",
     akQuery: "",
     akShowAll: false
   };
@@ -81,6 +83,74 @@
       .replace(/"/g, "&quot;");
   }
 
+  // Safely render <u>...</u> for Modified True/False questions
+  function renderQuestionHtml(str) {
+    return escapeHtml(str)
+      .replace(/&lt;u&gt;/g, "<u>")
+      .replace(/&lt;\/u&gt;/g, "</u>");
+  }
+
+  function normalizeText(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/[₱,.()'"–—-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function getTypeLabel(type) {
+    if (type === "mcq") return "MCQ";
+    if (type === "tf") return "T/F";
+    if (type === "mtf") return "MOD. T/F";
+    if (type === "id") return "IDENTIFICATION";
+    return type.toUpperCase();
+  }
+
+  function isAnswerCorrect(q, userAns) {
+    if (userAns === undefined || userAns === null) return false;
+    if (q.type === "mcq" || q.type === "tf") {
+      return userAns === q.correctIndex;
+    }
+    if (q.type === "mtf") {
+      if (q.isTrue) return userAns.choice === "true";
+      if (userAns.choice !== "false") return false;
+      const norm = normalizeText(userAns.text);
+      return q.acceptedAnswers.some((a) => normalizeText(a) === norm);
+    }
+    if (q.type === "id") {
+      const norm = normalizeText(userAns.text);
+      return q.acceptedAnswers.some((a) => normalizeText(a) === norm);
+    }
+    return false;
+  }
+
+  function formatCorrectAnswer(q) {
+    if (q.type === "mcq" || q.type === "tf") {
+      return q.displayChoices ? q.displayChoices[q.correctIndex] : q.choices[q.answer];
+    }
+    if (q.type === "mtf") {
+      return q.isTrue ? "TRUE" : `FALSE — Replace with: ${q.correctReplacement}`;
+    }
+    if (q.type === "id") {
+      return q.correctDisplay;
+    }
+    return "";
+  }
+
+  function formatUserAnswer(q, userAns) {
+    if (userAns === undefined || userAns === null) return "Unanswered";
+    if (q.type === "mcq" || q.type === "tf") {
+      return q.displayChoices[userAns];
+    }
+    if (q.type === "mtf") {
+      return userAns.choice === "true" ? "TRUE" : `FALSE (${userAns.text || "no replacement"})`;
+    }
+    if (q.type === "id") {
+      return userAns.text || "Unanswered";
+    }
+    return String(userAns);
+  }
+
   // ==================== QUIZ ENGINE ====================
   function buildTopicPills() {
     const container = $("topicPills");
@@ -105,7 +175,33 @@
     });
   }
 
+  function buildTypePills() {
+    const container = $("typePills");
+    const types = [
+      { id: "all", label: "All Types" },
+      { id: "mcq", label: "Multiple Choice" },
+      { id: "mtf", label: "Modified T/F" },
+      { id: "id", label: "Identification" },
+      { id: "tf", label: "True/False" }
+    ];
+    container.innerHTML = "";
+    types.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.className = "topic-pill" + (state.qType === t.id ? " active" : "");
+      btn.textContent = t.label;
+      btn.addEventListener("click", () => {
+        state.qType = t.id;
+        buildTypePills();
+        startQuiz();
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function prepareQuestion(q) {
+    if (q.type === "mtf" || q.type === "id") {
+      return { ...q };
+    }
     let indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
     if (state.shuffle && q.type !== "tf") {
       indexed = shuffleArray(indexed);
@@ -119,17 +215,21 @@
   }
 
   function getFilteredQuestions() {
-    const all = SPI_DATA.questions;
-    if (state.topic === "all") return all;
+    let list = SPI_DATA.questions;
     if (state.topic === "missed") {
       const set = new Set(state.missedIds);
-      return all.filter((q) => set.has(q.id));
-    }
-    if (state.topic === "flagged") {
+      list = list.filter((q) => set.has(q.id));
+    } else if (state.topic === "flagged") {
       const set = new Set(state.flaggedIds);
-      return all.filter((q) => set.has(q.id));
+      list = list.filter((q) => set.has(q.id));
+    } else if (state.topic !== "all") {
+      list = list.filter((q) => q.topic === state.topic);
     }
-    return all.filter((q) => q.topic === state.topic);
+
+    if (state.qType !== "all") {
+      list = list.filter((q) => q.type === state.qType);
+    }
+    return list;
   }
 
   function startQuiz() {
@@ -153,7 +253,7 @@
     state.deck.forEach((q) => {
       if (q.id in state.answers) {
         answered++;
-        if (state.answers[q.id] === q.correctIndex) correct++;
+        if (isAnswerCorrect(q, state.answers[q.id])) correct++;
       }
     });
     return { answered, correct, total: state.deck.length };
@@ -189,8 +289,8 @@
         : `Score: ${correct}/${answered}`;
     $("progressFill").style.width = `${Math.round(((state.index + 1) / total) * 100)}%`;
 
-    $("qTopicTag").textContent = getTopicName(q.topic);
-    $("qText").textContent = q.question;
+    $("qTopicTag").textContent = `${getTopicName(q.topic)} • ${getTypeLabel(q.type)}`;
+    $("qText").innerHTML = renderQuestionHtml(q.question);
 
     const isFlagged = state.flaggedIds.includes(q.id);
     const flagBtn = $("flagBtn");
@@ -201,30 +301,140 @@
     choicesEl.innerHTML = "";
     const letters = ["A", "B", "C", "D"];
 
-    q.displayChoices.forEach((text, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "choice-btn";
-      btn.type = "button";
+    if (q.type === "mcq" || q.type === "tf") {
+      q.displayChoices.forEach((text, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.type = "button";
 
-      if (state.mode === "practice" && isAnswered) {
-        btn.disabled = true;
-        if (idx === q.correctIndex) btn.classList.add("correct");
-        else if (idx === chosen) btn.classList.add("wrong");
-      } else if (state.mode === "exam" && isAnswered && idx === chosen) {
-        btn.classList.add("selected");
+        if (state.mode === "practice" && isAnswered) {
+          btn.disabled = true;
+          if (idx === q.correctIndex) btn.classList.add("correct");
+          else if (idx === chosen) btn.classList.add("wrong");
+        } else if (state.mode === "exam" && isAnswered && idx === chosen) {
+          btn.classList.add("selected");
+        }
+
+        btn.innerHTML = `<span class="choice-letter">${letters[idx] || idx + 1}</span><span>${escapeHtml(text)}</span>`;
+        btn.addEventListener("click", () => handleAnswer(q, idx));
+        choicesEl.appendChild(btn);
+      });
+    } else if (q.type === "mtf") {
+      const wrap = document.createElement("div");
+      wrap.className = "input-answer-wrap";
+      const hint = document.createElement("p");
+      hint.className = "input-hint";
+      hint.textContent = "Tap TRUE if the underlined word/phrase is correct, or FALSE and type the correct replacement:";
+      wrap.appendChild(hint);
+
+      const row = document.createElement("div");
+      row.className = "mtf-toggle-row";
+
+      const trueBtn = document.createElement("button");
+      trueBtn.type = "button";
+      trueBtn.className = "choice-btn";
+      trueBtn.innerHTML = `<span class="choice-letter">T</span><span>TRUE</span>`;
+
+      const falseBtn = document.createElement("button");
+      falseBtn.type = "button";
+      falseBtn.className = "choice-btn";
+      falseBtn.innerHTML = `<span class="choice-letter">F</span><span>FALSE (Modify)</span>`;
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "answer-input hidden";
+      input.placeholder = "Type the correct replacement term...";
+      input.autocomplete = "off";
+
+      const submitBtn = document.createElement("button");
+      submitBtn.type = "button";
+      submitBtn.className = "btn btn-primary hidden";
+      submitBtn.textContent = state.mode === "exam" ? "Save Answer" : "Submit Answer";
+
+      if (isAnswered) {
+        if (chosen.choice === "true") trueBtn.classList.add(state.mode === "practice" ? (isAnswerCorrect(q, chosen) ? "correct" : "wrong") : "selected");
+        if (chosen.choice === "false") {
+          falseBtn.classList.add(state.mode === "practice" ? (isAnswerCorrect(q, chosen) ? "correct" : "wrong") : "selected");
+          input.classList.remove("hidden");
+          input.value = chosen.text || "";
+          if (state.mode === "exam") submitBtn.classList.remove("hidden");
+        }
+        if (state.mode === "practice") {
+          trueBtn.disabled = true;
+          falseBtn.disabled = true;
+          input.disabled = true;
+        }
       }
 
-      btn.innerHTML = `<span class="choice-letter">${letters[idx] || idx + 1}</span><span>${escapeHtml(text)}</span>`;
-      btn.addEventListener("click", () => handleAnswer(q, idx));
-      choicesEl.appendChild(btn);
-    });
+      trueBtn.addEventListener("click", () => handleAnswer(q, { choice: "true", text: "" }));
+      falseBtn.addEventListener("click", () => {
+        falseBtn.classList.add("selected");
+        trueBtn.classList.remove("selected");
+        input.classList.remove("hidden");
+        submitBtn.classList.remove("hidden");
+        input.focus();
+      });
+
+      const doSubmit = () => {
+        const val = input.value.trim();
+        if (!val) { input.focus(); return; }
+        handleAnswer(q, { choice: "false", text: val });
+      };
+      submitBtn.addEventListener("click", doSubmit);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSubmit(); } });
+
+      row.appendChild(trueBtn);
+      row.appendChild(falseBtn);
+      wrap.appendChild(row);
+      wrap.appendChild(input);
+      wrap.appendChild(submitBtn);
+      choicesEl.appendChild(wrap);
+    } else if (q.type === "id") {
+      const wrap = document.createElement("div");
+      wrap.className = "input-answer-wrap";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.className = "answer-input";
+      input.placeholder = "Type your answer here...";
+      input.autocomplete = "off";
+
+      const submitBtn = document.createElement("button");
+      submitBtn.type = "button";
+      submitBtn.className = "btn btn-primary";
+      submitBtn.textContent = state.mode === "exam" ? "Save Answer" : "Submit Answer";
+
+      if (isAnswered) {
+        input.value = chosen.text || "";
+        if (state.mode === "practice") {
+          input.disabled = true;
+          submitBtn.classList.add("hidden");
+        } else {
+          submitBtn.textContent = "✓ Saved (Update)";
+        }
+      }
+
+      const doSubmit = () => {
+        const val = input.value.trim();
+        if (!val) { input.focus(); return; }
+        handleAnswer(q, { text: val });
+      };
+      submitBtn.addEventListener("click", doSubmit);
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); doSubmit(); } });
+
+      wrap.appendChild(input);
+      wrap.appendChild(submitBtn);
+      choicesEl.appendChild(wrap);
+    }
 
     const fb = $("feedbackBox");
     if (state.mode === "practice" && isAnswered) {
-      const isRight = chosen === q.correctIndex;
+      const isRight = isAnswerCorrect(q, chosen);
       fb.classList.remove("hidden", "correct", "wrong");
       fb.classList.add(isRight ? "correct" : "wrong");
-      $("feedbackHeader").textContent = isRight ? "✓ Correct!" : "✗ Not quite — here's why:";
+      $("feedbackHeader").textContent = isRight
+        ? "✓ Correct!"
+        : `✗ Correct answer: ${formatCorrectAnswer(q)}`;
       $("feedbackText").textContent = q.explanation;
     } else {
       fb.classList.add("hidden");
@@ -246,11 +456,11 @@
     }
   }
 
-  function handleAnswer(q, chosenIdx) {
-    state.answers[q.id] = chosenIdx;
+  function handleAnswer(q, userAns) {
+    state.answers[q.id] = userAns;
 
     if (state.mode === "practice") {
-      const isRight = chosenIdx === q.correctIndex;
+      const isRight = isAnswerCorrect(q, userAns);
       if (!isRight && !state.missedIds.includes(q.id)) {
         state.missedIds.push(q.id);
       } else if (isRight) {
@@ -269,9 +479,9 @@
     state.deck.forEach((q) => {
       const chosen = state.answers[q.id];
       if (chosen !== undefined) {
-        if (chosen !== q.correctIndex && !state.missedIds.includes(q.id)) {
+        if (!isAnswerCorrect(q, chosen) && !state.missedIds.includes(q.id)) {
           state.missedIds.push(q.id);
-        } else if (chosen === q.correctIndex) {
+        } else if (isAnswerCorrect(q, chosen)) {
           state.missedIds = state.missedIds.filter((id) => id !== q.id);
         }
       }
@@ -295,7 +505,7 @@
     state.deck.forEach((q) => {
       if (!byTopic[q.topic]) byTopic[q.topic] = { right: 0, total: 0 };
       byTopic[q.topic].total++;
-      if (state.answers[q.id] === q.correctIndex) byTopic[q.topic].right++;
+      if (isAnswerCorrect(q, state.answers[q.id])) byTopic[q.topic].right++;
     });
 
     const bd = $("topicBreakdown");
@@ -307,7 +517,7 @@
       bd.appendChild(row);
     });
 
-    const missedInRun = state.deck.filter((q) => state.answers[q.id] !== q.correctIndex);
+    const missedInRun = state.deck.filter((q) => !isAnswerCorrect(q, state.answers[q.id]));
     $("drillMissedBtn").classList.toggle("hidden", state.missedIds.length === 0);
 
     const revList = $("reviewMissedList");
@@ -320,14 +530,13 @@
       revList.appendChild(heading);
 
       missedInRun.forEach((q) => {
-        const chosenIdx = state.answers[q.id];
-        const yourAns = chosenIdx !== undefined ? q.displayChoices[chosenIdx] : "Unanswered";
+        const yourAns = formatUserAnswer(q, state.answers[q.id]);
         const item = document.createElement("div");
         item.className = "review-item";
         item.innerHTML = `
-          <p class="review-q">${escapeHtml(q.question)}</p>
+          <p class="review-q">${renderQuestionHtml(q.question)}</p>
           <p class="review-yours">✗ Your answer: ${escapeHtml(yourAns)}</p>
-          <p class="review-ans">✓ Correct: ${escapeHtml(q.displayChoices[q.correctIndex])}</p>
+          <p class="review-ans">✓ Correct: ${escapeHtml(formatCorrectAnswer(q))}</p>
           <p class="review-exp">${escapeHtml(q.explanation)}</p>
         `;
         revList.appendChild(item);
@@ -411,12 +620,38 @@
     });
   }
 
+  function buildAkTypePills() {
+    const container = $("akTypePills");
+    const types = [
+      { id: "all", label: "All Types" },
+      { id: "mcq", label: "Multiple Choice" },
+      { id: "mtf", label: "Modified T/F" },
+      { id: "id", label: "Identification" },
+      { id: "tf", label: "True/False" }
+    ];
+    container.innerHTML = "";
+    types.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.className = "topic-pill" + (state.akType === t.id ? " active" : "");
+      btn.textContent = t.label;
+      btn.addEventListener("click", () => {
+        state.akType = t.id;
+        buildAkTypePills();
+        renderAnswerKey();
+      });
+      container.appendChild(btn);
+    });
+  }
+
   function renderAnswerKey() {
     const list = $("answerKeyList");
     let items = SPI_DATA.questions;
 
     if (state.akTopic !== "all") {
       items = items.filter((q) => q.topic === state.akTopic);
+    }
+    if (state.akType !== "all") {
+      items = items.filter((q) => q.type === state.akType);
     }
 
     const qStr = state.akQuery.trim().toLowerCase();
@@ -425,7 +660,9 @@
         (q) =>
           q.question.toLowerCase().includes(qStr) ||
           q.explanation.toLowerCase().includes(qStr) ||
-          q.choices.some((c) => c.toLowerCase().includes(qStr))
+          (q.choices && q.choices.some((c) => c.toLowerCase().includes(qStr))) ||
+          (q.correctDisplay && q.correctDisplay.toLowerCase().includes(qStr)) ||
+          (q.correctReplacement && q.correctReplacement.toLowerCase().includes(qStr))
       );
     }
 
@@ -437,20 +674,27 @@
       const card = document.createElement("article");
       card.className = "ak-card";
       const choicesHtml = q.choices
-        .map((c, idx) => `<li><strong>${letters[idx] || idx + 1}.</strong> ${escapeHtml(c)}</li>`)
-        .join("");
+        ? `<ul class="ak-choices">${q.choices
+            .map((c, idx) => `<li><strong>${letters[idx] || idx + 1}.</strong> ${escapeHtml(c)}</li>`)
+            .join("")}</ul>`
+        : "";
+
+      const ansLine =
+        q.type === "mcq" || q.type === "tf"
+          ? `✓ ${letters[q.answer] || q.answer + 1}. ${escapeHtml(q.choices[q.answer])}`
+          : `✓ ${escapeHtml(formatCorrectAnswer(q))}`;
 
       card.innerHTML = `
         <div class="ak-head">
-          <span class="ak-num">Q${q.id}</span>
+          <span class="ak-num">Q${q.id} • <span class="type-badge">${getTypeLabel(q.type)}</span></span>
           <span class="topic-tag">${escapeHtml(getTopicName(q.topic))}</span>
         </div>
-        <p class="ak-question">${escapeHtml(q.question)}</p>
-        <ul class="ak-choices">${choicesHtml}</ul>
+        <p class="ak-question">${renderQuestionHtml(q.question)}</p>
+        ${choicesHtml}
         <details class="ak-dropdown" ${state.akShowAll ? "open" : ""}>
           <summary>Show Answer &amp; Explanation</summary>
           <div class="ak-answer-body">
-            <p class="ak-correct-line">✓ ${letters[q.answer] || q.answer + 1}. ${escapeHtml(q.choices[q.answer])}</p>
+            <p class="ak-correct-line">${ansLine}</p>
             <p class="ak-explanation">${escapeHtml(q.explanation)}</p>
           </div>
         </details>
@@ -634,10 +878,12 @@
   applyTheme();
   bindEvents();
   buildTopicPills();
+  buildTypePills();
   startQuiz();
   buildFcTopicPills();
   initFlashcards(false);
   buildAkTopicPills();
+  buildAkTypePills();
   renderAnswerKey();
   renderReviewer();
 })();
