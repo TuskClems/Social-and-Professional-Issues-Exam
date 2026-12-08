@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f111a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Social &amp; Professional Issues — Exam Reviewer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">SPI</span>
+        <div class="brand-text">
+          <h1>Social &amp; Professional Issues</h1>
+          <p class="brand-sub">100 Questions • 36 Flashcards • 4 Chapters</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <!-- ==================== QUIZ VIEW ==================== -->
+    <section id="view-quiz" class="view active" aria-label="Quiz">
+      <div class="control-card">
+        <div class="mode-row">
+          <div class="segmented" role="tablist" aria-label="Quiz mode">
+            <button id="modePractice" class="seg-btn active" role="tab" aria-selected="true">Practice</button>
+            <button id="modeExam" class="seg-btn" role="tab" aria-selected="false">Exam</button>
+          </div>
+          <div class="control-toggles">
+            <button id="shuffleBtn" class="chip-btn active" title="Shuffle questions and choices">🔀 Shuffle</button>
+            <button id="restartQuizBtn" class="chip-btn" title="Restart current quiz">↺ Reset</button>
+          </div>
+        </div>
+        <div id="topicPills" class="topic-scroll" aria-label="Filter by chapter"></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="qCounter">Question 1 of 100</span>
+          <span id="qScore" class="score-pill">Score: 0/0</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <article id="questionCard" class="q-card">
+        <div class="q-card-top">
+          <span id="qTopicTag" class="topic-tag">Chapter</span>
+          <button id="flagBtn" class="flag-btn" aria-label="Bookmark question" title="Bookmark for later">☆ Save</button>
+        </div>
+        <h2 id="qText" class="q-text">Loading question...</h2>
+        <div id="choicesList" class="choices-list" role="radiogroup" aria-label="Answer choices"></div>
+        <div id="feedbackBox" class="feedback-box hidden" aria-live="polite">
+          <div id="feedbackHeader" class="feedback-header"></div>
+          <p id="feedbackText" class="feedback-text"></p>
+        </div>
+      </article>
+
+      <article id="summaryCard" class="summary-card hidden">
+        <div class="summary-hero">
+          <div id="summaryScoreRing" class="score-ring">0%</div>
+          <h2 id="summaryTitle">Session Complete!</h2>
+          <p id="summarySubtitle" class="summary-sub"></p>
+        </div>
+        <div id="topicBreakdown" class="breakdown-list"></div>
+        <div class="summary-actions">
+          <button id="drillMissedBtn" class="btn btn-primary">🎯 Drill Missed Questions</button>
+          <button id="retakeBtn" class="btn btn-secondary">↺ Retake Quiz</button>
+        </div>
+        <div id="reviewMissedList" class="review-list"></div>
+      </article>
+
+      <div id="quizFooter" class="quiz-footer">
+        <button id="prevQBtn" class="btn btn-ghost">← Prev</button>
+        <button id="finishExamBtn" class="btn btn-accent hidden">Finish Exam</button>
+        <button id="nextQBtn" class="btn btn-primary">Next →</button>
+      </div>
+    </section>
+
+    <!-- ==================== FLASHCARDS VIEW ==================== -->
+    <section id="view-flashcards" class="view" aria-label="Flashcards">
+      <div class="control-card">
+        <div class="mode-row">
+          <span id="fcCounter" class="fc-counter">Card 1 of 36</span>
+          <div class="control-toggles">
+            <button id="fcShuffleBtn" class="chip-btn">🔀 Shuffle</button>
+            <button id="fcResetBtn" class="chip-btn">↺ Reset</button>
+          </div>
+        </div>
+        <div id="fcTopicPills" class="topic-scroll"></div>
+      </div>
+
+      <div class="flashcard-stage">
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Tap to flip flashcard">
+          <div class="fc-face fc-front">
+            <span id="fcTagFront" class="topic-tag">Chapter</span>
+            <p id="fcFrontText" class="fc-front-text">Loading...</p>
+            <span class="fc-hint">Tap card to reveal answer</span>
+          </div>
+          <div class="fc-face fc-back">
+            <span id="fcTagBack" class="topic-tag">Answer</span>
+            <p id="fcBackText" class="fc-back-text">Loading...</p>
+            <span class="fc-hint">Tap to flip back</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button id="fcPrevBtn" class="btn btn-ghost">← Prev</button>
+        <button id="fcKnownBtn" class="btn btn-success">✓ Got It</button>
+        <button id="fcNextBtn" class="btn btn-primary">Next →</button>
+      </div>
+      <p id="fcMastery" class="fc-mastery">Mastered: 0 / 36</p>
+    </section>
+
+    <!-- ==================== ANSWER KEY VIEW ==================== -->
+    <section id="view-answerkey" class="view" aria-label="Answer Key">
+      <div class="control-card">
+        <div class="mode-row">
+          <input
+            id="akSearch"
+            class="search-input"
+            type="search"
+            placeholder="Search RA numbers, terms, cases..."
+            aria-label="Search answer key"
+          />
+          <button id="akToggleAllBtn" class="chip-btn">👁 Show All</button>
+        </div>
+        <div id="akTopicPills" class="topic-scroll" aria-label="Filter answer key by chapter"></div>
+      </div>
+      <p id="akCount" class="ak-count">Showing 100 questions</p>
+      <div id="answerKeyList" class="ak-list"></div>
+    </section>
+
+    <!-- ==================== REVIEWER VIEW ==================== -->
+    <section id="view-reviewer" class="view" aria-label="Study Reviewer">
+      <div class="reviewer-intro">
+        <h2>Quick Study Reviewer</h2>
+        <p>Concise summary of all <strong>141 slides</strong> across Chapters 5 (Part 2), 6, 7, and 9.</p>
+      </div>
+      <div id="reviewerList" class="reviewer-list"></div>
+    </section>
+  </main>
+
+  <!-- Mobile-First Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-view="quiz">
+      <span class="nav-icon">📝</span>
+      <span class="nav-label">Quiz</span>
+    </button>
+    <button class="nav-item" data-view="flashcards">
+      <span class="nav-icon">🃏</span>
+      <span class="nav-label">Flashcards</span>
+    </button>
+    <button class="nav-item" data-view="answerkey">
+      <span class="nav-icon">🔑</span>
+      <span class="nav-label">Answers</span>
+    </button>
+    <button class="nav-item" data-view="reviewer">
+      <span class="nav-icon">📖</span>
+      <span class="nav-label">Reviewer</span>
+    </button>
+  </nav>
+
+  <script src="quiz-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
